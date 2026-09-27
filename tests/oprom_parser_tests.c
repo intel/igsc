@@ -37,6 +37,7 @@ static void setup_pci_data(struct oprom_pci_data *p_d)
     p_d->class_code = PCI_CLASS_CODE;
     p_d->revision_level = PCI_REVISION_LEVEL;
     p_d->last_image_indicator = PCI_LAST_IMAGE_IND_BIT;
+    p_d->image_length = 1;
 }
 
 static void setup_pci_header(struct oprom_header_ext_v2 *header)
@@ -65,6 +66,8 @@ static int test_setup(void **state)
 
     pci_data = (struct oprom_pci_data *)(img->buffer + pci_header->pci_data_structure_pointer);
     setup_pci_data(pci_data);
+
+    pci_header->image_size = pci_data->image_length;
 
     pci_header->unofficial_payload_offset = sizeof(struct oprom_header_ext_v2) +
                                             sizeof(struct oprom_pci_data);
