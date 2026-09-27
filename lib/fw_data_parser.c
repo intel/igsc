@@ -108,7 +108,8 @@ static int image_fwdata_parse_extensions(struct igsc_fwdata_image *img,
     bool device_id_ext = false;
     bool manifest_ext = false;
 
-    while (cur_offset + sizeof(*header) <= ext_end)
+    while (ext_end >= sizeof(*header) &&
+           cur_offset <= ext_end - sizeof(*header))
     {
         header = (struct mft_ext_header_with_data *)(img->cpd_ptr + cur_offset);
         if (header->extension_length < sizeof(*header) ||
