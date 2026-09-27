@@ -229,7 +229,8 @@ static int image_oprom_parse_extensions(struct igsc_oprom_image *img,
     struct mft_ext_header_with_data *header;
     struct mdf_module_attr_ext *attr_ext;
 
-    while (cur_offset + sizeof(*header) <= ext_end)
+    while (ext_end >= sizeof(*header) &&
+           cur_offset <= ext_end - sizeof(*header))
     {
         header = (struct mft_ext_header_with_data *)(img->cpd_ptr + cur_offset);
 
@@ -525,8 +526,8 @@ static bool verify_pci_header(struct oprom_header_ext_v2 *header, size_t buf_len
         return false;
     }
 
-    if (header->pci_data_structure_pointer >= buf_len ||
-        header->pci_data_structure_pointer + sizeof(struct oprom_pci_data) > buf_len)
+    if (buf_len < sizeof(struct oprom_pci_data) ||
+        header->pci_data_structure_pointer > buf_len - sizeof(struct oprom_pci_data))
     {
         gsc_error("Illegal oprom image structure : pci_data %d %zu\n",
                   header->pci_data_structure_pointer, buf_len);
