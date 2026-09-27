@@ -519,7 +519,7 @@ static bool verify_pci_data(struct oprom_pci_data *p_d)
 static bool verify_pci_header(struct oprom_header_ext_v2 *header, size_t buf_len)
 {
     /* Check buffer size first, before touching any header field, to avoid an out-of-bounds read */
-    if (sizeof(*header) >= buf_len)
+    if (sizeof(*header) > buf_len)
     {
         gsc_error("Illegal oprom image structure : buffer too small %zu\n", buf_len);
         return false;
