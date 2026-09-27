@@ -595,6 +595,12 @@ int image_oprom_parse(struct igsc_oprom_image *img)
 
         debug_print_pci_data(pci_data);
 
+        if (pci_data->image_length == 0)
+        {
+            gsc_error("Illegal oprom image pci data length 0\n");
+            return IGSC_ERROR_BAD_IMAGE;
+        }
+
         if (pci_data->image_length * PCI_IMG_SIZE_UNIT_SIZE > img->buffer_len - offset)
         {
             gsc_error("Illegal oprom image pci data length %u\n", pci_data->image_length);
