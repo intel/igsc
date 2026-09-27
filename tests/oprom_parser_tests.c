@@ -349,6 +349,23 @@ static void test_oprom_parse_bad_pci_size(void **state)
     assert_true(ret != IGSC_SUCCESS);
 }
 
+static void test_oprom_parse_zero_pci_image_length(void **state)
+{
+    int ret;
+
+    struct oprom_header_ext_v2 *header;
+    struct oprom_pci_data *pci_data;
+    struct igsc_oprom_image *img = *state;
+
+    header = (struct oprom_header_ext_v2 *)img->buffer;
+    pci_data = (struct oprom_pci_data *) (img->buffer + header->pci_data_structure_pointer);
+    pci_data->image_length = 0;
+
+    ret = image_oprom_parse(img);
+
+    assert_true(ret == IGSC_ERROR_BAD_IMAGE);
+}
+
 static void test_oprom_parse_bad_cpd_offset(void **state)
 {
     int ret;
@@ -780,6 +797,7 @@ int main(void)
         cmocka_unit_test_setup(test_oprom_parse_bad_pci_data_revision_level, test_setup),
         cmocka_unit_test_setup(test_oprom_parse_bad_pci_code_type, test_setup),
         cmocka_unit_test_setup(test_oprom_parse_bad_pci_size, test_setup),
+        cmocka_unit_test_setup(test_oprom_parse_zero_pci_image_length, test_setup),
         cmocka_unit_test_setup(test_oprom_parse_bad_cpd_offset, test_setup),
         cmocka_unit_test_setup(test_oprom_parse_bad_cpd_offset_2, test_setup),
         cmocka_unit_test_setup(test_oprom_parse_bad_cpd_size, test_setup),
