@@ -79,8 +79,10 @@ static int test_setup(void **state)
     dir_header->header_marker = 0x44504324;
     dir_header->num_of_entries = MAX_INDEX;
 
+    /* leave room for the whole entries[] table so the manifest doesn't alias it */
     dir_header->entries[MANIFEST_INDEX].offset = pci_header->unofficial_payload_offset +
-                      sizeof(struct code_partition_directory_header);
+                      sizeof(struct code_partition_directory_header) +
+                      MAX_INDEX * sizeof(struct code_partition_directory_entry);
 
     manifest_header = (struct mft_header *) ((uint8_t *)dir_header +
                                              dir_header->entries[MANIFEST_INDEX].offset);
@@ -186,7 +188,7 @@ static void test_oprom_parse_bad_header_compression_type(void **state)
     struct igsc_oprom_image *img = *state;
 
     header = (struct oprom_header_ext_v2 *)img->buffer;
-    header->machine_type = 0x01;
+    header->compression_type = 0x01;
     ret = image_oprom_parse(img);
 
     assert_true(ret != IGSC_SUCCESS);
