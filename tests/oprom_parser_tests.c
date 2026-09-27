@@ -641,6 +641,25 @@ static void test_oprom_parse_bad_metadata_start(void **state)
     assert_true(ret != IGSC_SUCCESS);
 }
 
+static void test_oprom_parse_metadata_one_byte_region(void **state)
+{
+    int ret;
+
+    struct igsc_oprom_image *img = *state;
+    struct oprom_header_ext_v2 *pci_header = (struct oprom_header_ext_v2 *)img->buffer;
+    struct code_partition_directory_header *dir_header =
+                      (struct code_partition_directory_header *)
+                      (img->buffer + pci_header->unofficial_payload_offset);
+    size_t buf_len = img->buffer_len - pci_header->unofficial_payload_offset;
+
+    dir_header->entries[METADATA_INDEX].offset = buf_len - 2;
+    dir_header->entries[METADATA_INDEX].length = 1;
+
+    ret = image_oprom_parse(img);
+
+    assert_true(ret == IGSC_SUCCESS);
+}
+
 static void test_oprom_parse_manifest_ext_length_underflow(void **state)
 {
     int ret;
@@ -776,6 +795,7 @@ int main(void)
         cmocka_unit_test_setup(test_oprom_parse_bad_manifest_size_huge, test_setup),
         cmocka_unit_test_setup(test_oprom_parse_bad_metadata_offset, test_setup),
         cmocka_unit_test_setup(test_oprom_parse_bad_metadata_length, test_setup),
+        cmocka_unit_test_setup(test_oprom_parse_metadata_one_byte_region, test_setup),
         cmocka_unit_test_setup(test_oprom_parse_manifest_ext_length_underflow, test_setup),
         cmocka_unit_test_setup(test_oprom_parse_manifest_ext_length_overflow, test_setup),
         cmocka_unit_test_setup(test_oprom_parse_bad_manifest_device_ext_length, test_setup),
