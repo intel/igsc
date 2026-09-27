@@ -229,7 +229,7 @@ static int image_oprom_parse_extensions(struct igsc_oprom_image *img,
     struct mft_ext_header_with_data *header;
     struct mdf_module_attr_ext *attr_ext;
 
-    while (cur_offset < ext_end)
+    while (cur_offset + sizeof(*header) <= ext_end)
     {
         header = (struct mft_ext_header_with_data *)(img->cpd_ptr + cur_offset);
 
