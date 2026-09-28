@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
- * Copyright (C) 2019-2020 Intel Corporation
+ * Copyright (C) 2019-2026 Intel Corporation
  */
 #include <stdarg.h>
 #include <stddef.h>
@@ -998,6 +998,42 @@ static void test_image_fw_version_zero_length(void **state)
     assert_true(ret != IGSC_SUCCESS);
 }
 
+static void test_image_fw_version_info_entry_too_short(void** state)
+{
+    struct igsc_fw_version version;
+    struct gsc_fwu_fpt_img* fpt;
+    uint32_t fpt_size;
+    uint32_t info_length;
+    uint32_t buffer_len;
+    int ret;
+
+    (void)state;
+
+    fpt_size = sizeof(struct gsc_fwu_fpt_header) + 2 * sizeof(struct gsc_fwu_fpt_entry);
+    info_length = sizeof(struct gsc_fwu_heci_image_metadata) - 1;
+    buffer_len = fpt_size + info_length;
+
+    fpt = calloc(1, buffer_len);
+
+    fpt->header.header_marker = FPT_HEADER_MARKER;
+    fpt->header.num_of_entries = 2;
+    fpt->header.header_version = FPT_HEADER_VERSION;
+    fpt->header.entry_version = FPT_ENTRY_VERSION;
+    fpt->header.header_length = FPT_HEADER_LENGTH;
+
+    fpt->entry[0].partition_name = INFO_HEADER_MARKER;
+    fpt->entry[0].offset = fpt_size;
+    fpt->entry[0].length = info_length;
+
+    fpt->entry[1].partition_name = FWIM_HEADER_MARKER;
+    fpt->entry[1].offset = buffer_len;
+    fpt->entry[1].length = 0;
+
+    ret = igsc_image_fw_version((uint8_t*)fpt, buffer_len, &version);
+
+    free(fpt);
+    assert_int_equal(ret, IGSC_ERROR_BAD_IMAGE);
+}
 
 static void test_igsc_library_version_positive(void **state)
 {
@@ -1093,6 +1129,7 @@ int main(void)
         cmocka_unit_test(test_image_fw_version_empty_buffer),
         cmocka_unit_test(test_image_fw_version_null_version),
         cmocka_unit_test(test_image_fw_version_zero_length),
+        cmocka_unit_test(test_image_fw_version_info_entry_too_short),
         cmocka_unit_test(test_igsc_library_version_positive),
         cmocka_unit_test(test_igsc_library_version_nulls),
     };

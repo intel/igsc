@@ -1792,6 +1792,12 @@ static int gsc_image_fw_version(IN const struct gsc_fwu_img_layout *layout,
     meta = (struct gsc_fwu_heci_image_metadata *)layout->table[FWU_FPT_ENTRY_IMAGE_INFO].content;
     meta_len = layout->table[FWU_FPT_ENTRY_IMAGE_INFO].size;
 
+    if (meta_len < sizeof(*meta))
+    {
+        gsc_error("Firmware is corrupted\n");
+        return IGSC_ERROR_BAD_IMAGE;
+    }
+
     if (meta->metadata_format_version != GSC_FWU_HECI_METADATA_VERSION_1)
     {
         /* Note that it's still ok to use the V1 metadata struct to get the
