@@ -356,6 +356,17 @@ The structure represents the device firmware version.
                                    IN struct igsc_fw_version *device_ver);
 
 
+11. Retrieves the status of the most recent FW code update from the device
+
+.. code-block:: c
+
+  #define IGSC_FW_UPDATE_FLAG_IN_PROGRESS BIT(0) /**< FW update is in progress */
+  #define IGSC_FW_UPDATE_FLAG_BLOCKED BIT(1) /**< FW update is blocked */
+
+  int igsc_device_fw_update_status(IN  struct igsc_device_handle *handle,
+                                   OUT uint32_t *fw_status,
+                                   OUT uint32_t *fw_flags);
+
 2.6 OPROM Update API:
 ~~~~~~~~~~~~~~~~~~~~~
 

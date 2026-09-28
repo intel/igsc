@@ -860,6 +860,93 @@ static int gsc_fwu_get_oprom_version(struct igsc_lib_ctx *lib_ctx,
                                (uint8_t *)version, sizeof(*version));
 }
 
+static int gsc_fwu_get_status(struct igsc_lib_ctx* lib_ctx,
+    uint32_t partition, uint32_t* fw_status, uint32_t* fw_flags)
+{
+    int status;
+    size_t request_len;
+    size_t response_len;
+    size_t received_len = 0;
+    size_t buf_len;
+
+    struct gsc_fwu_heci_status_resp* resp;
+    struct gsc_fwu_heci_status_req* req;
+    uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_STATUS;
+
+    req = (struct gsc_fwu_heci_status_req*)lib_ctx->working_buffer;
+    request_len = sizeof(*req);
+
+    resp = (struct gsc_fwu_heci_status_resp*)lib_ctx->working_buffer;
+    response_len = sizeof(*resp);
+    buf_len = lib_ctx->working_buffer_length;
+
+    status = gsc_fwu_buffer_validate(lib_ctx, request_len, response_len);
+    if (status != IGSC_SUCCESS)
+    {
+        return status;
+    }
+
+    memset(req, 0, request_len);
+    req->header.command_id = command_id;
+    req->partition = partition;
+    status = gsc_tee_command(lib_ctx, req, request_len, resp, buf_len, &received_len);
+    if (status != IGSC_SUCCESS)
+    {
+        gsc_debug("Invalid HECI message response (%d)\n", status);
+        goto exit;
+    }
+
+    if (received_len < sizeof(resp->response))
+    {
+        gsc_error("Error in HECI read - bad size %zu\n", received_len);
+        status = IGSC_ERROR_PROTOCOL;
+        goto exit;
+    }
+
+    status = gsc_fwu_heci_validate_response_header(lib_ctx, &resp->response, command_id);
+    if (status != IGSC_SUCCESS)
+    {
+        gsc_error("Invalid HECI message response (%d)\n", status);
+        goto exit;
+    }
+
+    if (received_len != response_len)
+    {
+        gsc_error("Error in HECI read - bad size %zu\n", received_len);
+        status = IGSC_ERROR_PROTOCOL;
+        goto exit;
+    }
+
+    if (resp->partition != partition)
+    {
+        gsc_error("Invalid HECI message response payload (%u)\n", resp->partition);
+        status = IGSC_ERROR_PROTOCOL;
+        goto exit;
+    }
+
+    if (resp->reserved != 0)
+    {
+        gsc_error("HECI message response is leaking data\n");
+        status = IGSC_ERROR_PROTOCOL;
+        goto exit;
+    }
+
+    *fw_status = resp->status;
+    *fw_flags = resp->flags;
+
+    status = IGSC_SUCCESS;
+
+exit:
+    return status;
+}
+
+static int gsc_get_fw_status(struct igsc_lib_ctx* lib_ctx,
+    uint32_t * fw_status, uint32_t * fw_flags)
+{
+    return gsc_fwu_get_status(lib_ctx, GSC_FWU_HECI_PAYLOAD_TYPE_GFX_FW,
+        fw_status, fw_flags);
+}
+
 static int gsc_fwu_start(struct igsc_lib_ctx *lib_ctx, uint32_t payload_type, bool force_update)
 {
     int status;
@@ -1376,6 +1463,33 @@ int igsc_device_fw_version(IN struct igsc_device_handle *handle,
     }
 
     ret = gsc_get_fw_version(lib_ctx, version);
+
+    gsc_driver_deinit(lib_ctx);
+
+    return ret;
+}
+
+int igsc_device_fw_update_status(IN struct igsc_device_handle* handle,
+    OUT uint32_t* fw_status, OUT uint32_t* fw_flags)
+{
+    struct igsc_lib_ctx* lib_ctx;
+    int ret;
+
+    if (handle == NULL || handle->ctx == NULL || fw_status == NULL || fw_flags == NULL)
+    {
+        gsc_error("Bad parameters\n");
+        return IGSC_ERROR_INVALID_PARAMETER;
+    }
+
+    lib_ctx = handle->ctx;
+    ret = gsc_driver_init(lib_ctx, &GUID_METEE_FWU);
+    if (ret != IGSC_SUCCESS)
+    {
+        gsc_error("Failed to init HECI driver\n");
+        return ret;
+    }
+
+    ret = gsc_get_fw_status(lib_ctx, fw_status, fw_flags);
 
     gsc_driver_deinit(lib_ctx);
 

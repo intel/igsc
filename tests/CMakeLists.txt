@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (C) 2019-2024 Intel Corporation
+# Copyright (C) 2019-2026 Intel Corporation
 
 find_package(CMocka CONFIG REQUIRED)
 include(AddCMockaTest)
@@ -115,3 +115,10 @@ add_cmocka_test(late_bind_tests
                 INCLUDE_DIRECTORIES ${IGCS_INCLUDE_DIRS} ${CMOCKA_INCLUDE_DIR} ${METEE_INCLUDE}
                 COMPILE_OPTIONS ${DEFAULT_C_COMPILE_FLAGS} -g -Digsc_strdup=test_strdup -DUNIT_TESTING=1)
 add_cmocka_test_environment(late_bind_tests)
+
+add_cmocka_test(update_status_tests
+                SOURCES ../lib/igsc_lib.c ../lib/oprom.c ../lib/oprom_parser.c ../lib/fw_data_parser.c update_status_tests.c ../lib/igsc_log.c ${POWER_SOURCES}
+                LINK_LIBRARIES ${CMOCKA_LIBRARIES} metee::metee
+                INCLUDE_DIRECTORIES ${IGCS_INCLUDE_DIRS} ${CMOCKA_INCLUDE_DIR}
+                COMPILE_OPTIONS ${DEFAULT_C_COMPILE_FLAGS} -g -Digsc_strdup=test_strdup -DUNIT_TESTING=1)
+add_cmocka_test_environment(update_status_tests)
