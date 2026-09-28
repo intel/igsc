@@ -398,6 +398,36 @@ struct gsc_fwu_heci_no_update_req {
     uint32_t                   reserved;
 };
 
+/**
+ * @brief get status request
+ *
+ * @param header @ref gsc_fwu_heci_header
+ * @param partition firmware partition type @ref gsc_fwu_heci_payload_type
+ * @param reserved reserved
+ */
+struct gsc_fwu_heci_status_req {
+    struct gsc_fwu_heci_header header;
+    uint32_t                   partition;
+    uint32_t                   reserved[2];
+};
+
+/**
+ * @brief get status response
+ *
+ * @param response @ref gsc_fwu_heci_response
+ * @param partition firmware partition type @ref gsc_fwu_heci_payload_type
+ * @param status update status
+ * @param flags update status flags
+ * @param reserved reserved
+ */
+struct gsc_fwu_heci_status_resp {
+    struct gsc_fwu_heci_response response;
+    uint32_t                     partition;
+    uint32_t                     status;
+    uint32_t                     flags;
+    uint32_t                     reserved;
+};
+
 /** @} */
 
 /**
