@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
  *
- * Copyright (C) 2019-2024 Intel Corporation
+ * Copyright (C) 2019-2026 Intel Corporation
  */
 
 /**
@@ -173,21 +173,10 @@ struct gsc_fwu_heci_response {
  */
 
 /**
- * @enum gsc_fwu_heci_partition_version
- * @brief list of partition versions for GSC get version command
- */
-enum gsc_fwu_heci_partition_version {
-    GSC_FWU_HECI_PART_VERSION_INVALID    = 0, /**< lower sentinel */
-    GSC_FWU_HECI_PART_VERSION_GFX_FW     = 1, /**< graphics firmware */
-    GSC_FWU_HECI_PART_VERSION_OPROM_DATA = 2, /**< oprom data partition */
-    GSC_FWU_HECI_PART_VERSION_OPROM_CODE = 3, /**< oprom code partition */
-};
-
-/**
  * @brief get version request
  *
  * @param header @ref gsc_fwu_heci_header
- * @param partition firmware partition type @ref gsc_fwu_heci_partition_version
+ * @param partition firmware partition type @ref gsc_fwu_heci_payload_type
  */
 struct gsc_fwu_heci_version_req {
     struct gsc_fwu_heci_header header;
@@ -198,7 +187,7 @@ struct gsc_fwu_heci_version_req {
  * @brief get version response
  *
  * @param response @ref gsc_fwu_heci_response
- * @param partition firmware partition type @ref gsc_fwu_heci_partition_version
+ * @param partition firmware partition type @ref gsc_fwu_heci_payload_type
  * @param version_length version length
  * @param version[] version
  */

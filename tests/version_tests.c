@@ -110,13 +110,13 @@ static int create_response(struct gsc_fwu_heci_version_req *req,
     resp->response.reserved = 0;
     resp->partition = req->partition;
 
-    if (resp->partition == GSC_FWU_HECI_PART_VERSION_GFX_FW)
+    if (resp->partition == GSC_FWU_HECI_PAYLOAD_TYPE_GFX_FW)
     {
         resp->version_length = sizeof(fw_version);
         *version = &fw_version;
     }
-    else if (resp->partition == GSC_FWU_HECI_PART_VERSION_OPROM_DATA ||
-             resp->partition == GSC_FWU_HECI_PART_VERSION_OPROM_CODE )
+    else if (resp->partition == GSC_FWU_HECI_PAYLOAD_TYPE_OPROM_DATA ||
+             resp->partition == GSC_FWU_HECI_PAYLOAD_TYPE_OPROM_CODE )
     {
         resp->version_length = sizeof(oprom_version);
         *version = &oprom_version;
@@ -217,14 +217,14 @@ void bad_command_param(struct gsc_fwu_heci_version_resp *resp)
 
 void bad_partition(struct gsc_fwu_heci_version_resp *resp)
 {
-    if (resp->partition == GSC_FWU_HECI_PART_VERSION_GFX_FW)
+    if (resp->partition == GSC_FWU_HECI_PAYLOAD_TYPE_GFX_FW)
     {
-        resp->partition = GSC_FWU_HECI_PART_VERSION_OPROM_DATA;
+        resp->partition = GSC_FWU_HECI_PAYLOAD_TYPE_OPROM_DATA;
     }
-    else if (resp->partition == GSC_FWU_HECI_PART_VERSION_OPROM_DATA ||
-             resp->partition == GSC_FWU_HECI_PART_VERSION_OPROM_CODE )
+    else if (resp->partition == GSC_FWU_HECI_PAYLOAD_TYPE_OPROM_DATA ||
+             resp->partition == GSC_FWU_HECI_PAYLOAD_TYPE_OPROM_CODE )
     {
-        resp->partition = GSC_FWU_HECI_PART_VERSION_GFX_FW;
+        resp->partition = GSC_FWU_HECI_PAYLOAD_TYPE_GFX_FW;
     }
 }
 

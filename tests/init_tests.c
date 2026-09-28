@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
- * Copyright (C) 2023 Intel Corporation
+ * Copyright (C) 2023-2026 Intel Corporation
  */
 #include <stdarg.h>
 #include <stddef.h>
@@ -20,6 +20,10 @@
 #include "igsc_heci.h"
 #include "igsc_internal.h"
 #include "dev_info_mock.c"
+
+#ifndef will_return_uint_count
+    #define will_return_uint_count will_return_count
+#endif /* will_return_uint_count */
 
 TEESTATUS TeeInit(PTEEHANDLE handle, const GUID *guid, const char *device)
 {
@@ -57,7 +61,7 @@ TEESTATUS TeeRead(PTEEHANDLE handle, void *buffer, size_t bufferSize,
     fw_version->response.header.is_response = 1;
     fw_version->response.status = 0;
     fw_version->response.reserved = 0;
-    fw_version->partition = GSC_FWU_HECI_PART_VERSION_GFX_FW;
+    fw_version->partition = GSC_FWU_HECI_PAYLOAD_TYPE_GFX_FW;
     fw_version->version_length = sizeof(struct igsc_fw_version);
     if (pNumOfBytesRead)
     {
