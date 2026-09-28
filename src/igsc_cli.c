@@ -1503,6 +1503,84 @@ out:
     return ret;
 }
 
+mockable_static
+int firmware_update_status(const char* device_path)
+{
+    struct igsc_device_handle handle;
+    uint32_t fw_status = 0;
+    uint32_t fw_flags = 0;
+    int ret;
+    unsigned int retries = 0;
+
+    memset(&handle, 0, sizeof(handle));
+    ret = igsc_device_init_by_device(&handle, device_path);
+    if (ret != IGSC_SUCCESS)
+    {
+        igsc_error("Cannot initialize device: %s\n", device_path);
+        goto exit;
+    }
+
+    while ((ret = igsc_device_fw_update_status(&handle, &fw_status, &fw_flags)) == IGSC_ERROR_BUSY)
+    {
+        gsc_msleep(CONNECT_RETRIES_SLEEP_MSEC);
+        if (++retries >= MAX_CONNECT_RETRIES)
+            break;
+    }
+    if (ret != IGSC_SUCCESS)
+    {
+        if (ret == IGSC_ERROR_PERMISSION_DENIED)
+        {
+            igsc_error("Permission denied: missing required credentials to access the device %s\n", device_path);
+        }
+        else
+        {
+            igsc_error("Cannot retrieve firmware update status from device: %s\n", device_path);
+            print_device_fw_status(&handle);
+        }
+        goto exit;
+    }
+
+    printf("Update status: 0x%04X\nUpdate flags:\n - in progress : %s\n - blocked : %s\n",
+        fw_status,
+        (fw_flags & IGSC_FW_UPDATE_FLAG_IN_PROGRESS) ? "TRUE" : "FALSE",
+        (fw_flags & IGSC_FW_UPDATE_FLAG_BLOCKED) ? "TRUE" : "FALSE");
+
+exit:
+    (void)igsc_device_close(&handle);
+    return ret;
+}
+
+static int do_firmware_update_status(int argc, char* argv[])
+{
+    char* device_path_found = NULL;
+
+    if (argc == 2)
+    {
+        if (arg_is_device(argv[0]))
+        {
+            return firmware_update_status(argv[1]);
+        }
+        igsc_error("Wrong argument %s\n", argv[0]);
+        return ERROR_BAD_ARGUMENT;
+    }
+    else if (argc == 0)
+    {
+        int ret;
+
+        if (get_first_device(&device_path_found) != IGSC_SUCCESS ||
+            device_path_found == NULL)
+        {
+            igsc_error("No device found\n");
+            return EXIT_FAILURE;
+        }
+
+        ret = firmware_update_status(device_path_found);
+        free(device_path_found);
+        return ret;
+    }
+    igsc_error("Wrong number of arguments\n");
+    return ERROR_BAD_ARGUMENT;
+}
 
 static int do_iaf_psc_update(int argc, char *argv[])
 {
@@ -1752,6 +1830,10 @@ static int do_firmware(int argc, char *argv[])
         return do_firmware_hw_config(argc, argv);
     }
 
+    if (arg_is_token(sub_command, "update_status"))
+    {
+        return do_firmware_update_status(argc, argv);
+    }
     igsc_error("Wrong argument %s\n", sub_command);
     return ERROR_BAD_ARGUMENT;
 }
@@ -5578,10 +5660,13 @@ static const struct gsc_op g_ops[] = {
                   "version [--device <dev>] | --image <file> ",
                   "status <index> [--device <dev>]",
                   "hwconfig [--check] [--device <dev> | --image  <image>]",
+                  "update_status [--device <dev>]",
                    NULL},
         .help  = "Update firmware partition\n"
                  "Retrieve version from the devices or the supplied image\n"
                  "Retrieve firmware status register values from device\n"
+                 "Retrieve hardware config from the device or image\n"
+                 "Retrieve update status from the device\n"
                  "\nOPTIONS:\n\n"
                  "    -a | --allow-downgrade\n"
                  "            allow downgrade or override the same version\n"

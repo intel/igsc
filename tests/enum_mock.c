@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
- * Copyright (C) 2019-2020 Intel Corporation
+ * Copyright (C) 2019-2026 Intel Corporation
  */
 #include <stdlib.h>
 #include <stdint.h>
@@ -148,6 +148,12 @@ int late_binding2(const char *device_path, const char *payload_path, uint32_t ty
 }
 
 int late_binding_info(const char* device_path, uint32_t type)
+{
+    fprintf(stderr, "mock %s\n", __func__);
+    return EXIT_SUCCESS;
+}
+
+int firmware_update_status(const char* device_path)
 {
     fprintf(stderr, "mock %s\n", __func__);
     return EXIT_SUCCESS;
