@@ -848,7 +848,7 @@ exit:
 static int gsc_get_fw_version(struct igsc_lib_ctx *lib_ctx,
                               struct igsc_fw_version *version)
 {
-    return gsc_fwu_get_version(lib_ctx, GSC_FWU_HECI_PART_VERSION_GFX_FW,
+    return gsc_fwu_get_version(lib_ctx, GSC_FWU_HECI_PAYLOAD_TYPE_GFX_FW,
                                (uint8_t *)version, sizeof(*version));
 }
 
@@ -1189,19 +1189,19 @@ exit:
 }
 
 /* OPROM helpers */
-static enum gsc_fwu_heci_partition_version
+static enum gsc_fwu_heci_payload_type
 oprom_type_to_partition(uint32_t oprom_type)
 {
     if (oprom_type == IGSC_OPROM_DATA)
     {
-        return GSC_FWU_HECI_PART_VERSION_OPROM_DATA;
+        return GSC_FWU_HECI_PAYLOAD_TYPE_OPROM_DATA;
     }
     if (oprom_type == IGSC_OPROM_CODE)
     {
-        return GSC_FWU_HECI_PART_VERSION_OPROM_CODE;
+        return GSC_FWU_HECI_PAYLOAD_TYPE_OPROM_CODE;
     }
 
-    return GSC_FWU_HECI_PART_VERSION_INVALID;
+    return GSC_FWU_HECI_PAYLOAD_TYPE_INVALID;
 }
 
 /* FW Update API */
@@ -2437,7 +2437,7 @@ int igsc_device_oprom_version(IN struct igsc_device_handle *handle,
     }
 
     partition = oprom_type_to_partition(oprom_type);
-    if (partition == GSC_FWU_HECI_PART_VERSION_INVALID)
+    if (partition == GSC_FWU_HECI_PAYLOAD_TYPE_INVALID)
     {
         gsc_error("Bad oprom type %u\n", oprom_type);
         return IGSC_ERROR_INVALID_PARAMETER;
@@ -2487,7 +2487,7 @@ static int igsc_oprom_update_from_buffer(IN  struct igsc_device_handle *handle,
     }
 
     partition = oprom_type_to_partition(oprom_type);
-    if (partition == GSC_FWU_HECI_PART_VERSION_INVALID)
+    if (partition == GSC_FWU_HECI_PAYLOAD_TYPE_INVALID)
     {
         gsc_error("Bad oprom type %u\n", oprom_type);
         return IGSC_ERROR_INVALID_PARAMETER;

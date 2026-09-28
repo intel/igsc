@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
- * Copyright (C) 2023 Intel Corporation
+ * Copyright (C) 2023-2026 Intel Corporation
  */
 #include <stdarg.h>
 #include <stddef.h>
@@ -59,7 +59,7 @@ TEESTATUS TeeRead(PTEEHANDLE handle, void *buffer, size_t bufferSize,
     fw_version->response.header.is_response = 1;
     fw_version->response.status = 0;
     fw_version->response.reserved = 0;
-    fw_version->partition = GSC_FWU_HECI_PART_VERSION_GFX_FW;
+    fw_version->partition = GSC_FWU_HECI_PAYLOAD_TYPE_GFX_FW;
     fw_version->version_length = sizeof(struct igsc_fw_version);
 
     if (pNumOfBytesRead)
@@ -236,13 +236,13 @@ static int create_response_get_ver(const struct gsc_fwu_heci_version_req *req,
     resp->response.reserved = 0;
     resp->partition = req->partition;
 
-    if (resp->partition == GSC_FWU_HECI_PART_VERSION_GFX_FW)
+    if (resp->partition == GSC_FWU_HECI_PAYLOAD_TYPE_GFX_FW)
     {
         resp->version_length = sizeof(fw_version_dg02);
         memcpy(version, &fw_version_dg02, sizeof(fw_version_dg02));
     }
-    else if (resp->partition == GSC_FWU_HECI_PART_VERSION_OPROM_DATA ||
-             resp->partition == GSC_FWU_HECI_PART_VERSION_OPROM_CODE )
+    else if (resp->partition == GSC_FWU_HECI_PAYLOAD_TYPE_OPROM_DATA ||
+             resp->partition == GSC_FWU_HECI_PAYLOAD_TYPE_OPROM_CODE )
     {
         resp->version_length = sizeof(oprom_version);
         memcpy(version, &oprom_version, sizeof(oprom_version));
