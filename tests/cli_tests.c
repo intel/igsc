@@ -1,3 +1,7 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ * Copyright (C) 2019-2026 Intel Corporation
+ */
 #include <stdarg.h>
 #include <stddef.h>
 #include <setjmp.h>
@@ -13,6 +17,13 @@
 #include "igsc_lib.h"
 #include "dev_info_mock.c"
 #include "../src/igsc_cli.c"
+
+#ifndef assert_uint_equal
+    #define assert_uint_equal assert_int_equal
+#endif /* assert_uint_equal */
+#ifndef assert_uint_not_equal
+    #define assert_uint_not_equal assert_int_not_equal
+#endif /* assert_uint_not_equal */
 
 static void test_arg_free(int argc, char *argv[])
 {
@@ -1448,6 +1459,85 @@ static void test_oem_bad_2(void **state)
     assert_true(ret != EXIT_SUCCESS);
 }
 
+/**
+ * test: igsc fw update_status
+ */
+static void test_fw_update_status_good_1(void **state)
+{
+    int ret;
+    char **argv = *state;
+    int argc = 1;
+
+    argv[argc++] = test_strdup("fw");
+    argv[argc++] = test_strdup("update_status");
+
+    ret = ut_main(argc, argv);
+
+    test_arg_free(argc, argv);
+
+    assert_uint_equal(ret, EXIT_SUCCESS);
+}
+
+/**
+ * test: igsc fw update_status --device /dev/mei0
+ */
+static void test_fw_update_status_good_2(void **state)
+{
+    int ret;
+    char **argv = *state;
+    int argc = 1;
+
+    argv[argc++] = test_strdup("fw");
+    argv[argc++] = test_strdup("update_status");
+    argv[argc++] = test_strdup("--device");
+    argv[argc++] = test_strdup("/dev/mei0");
+
+    ret = ut_main(argc, argv);
+
+    test_arg_free(argc, argv);
+
+    assert_uint_equal(ret, EXIT_SUCCESS);
+}
+
+/**
+ * test: igsc fw update_status fw.img
+ */
+static void test_fw_update_status_bad_1(void **state)
+{
+    int ret;
+    char **argv = *state;
+    int argc = 1;
+
+    argv[argc++] = test_strdup("fw");
+    argv[argc++] = test_strdup("update_status");
+    argv[argc++] = test_strdup("fw.img");
+
+    ret = ut_main(argc, argv);
+
+    test_arg_free(argc, argv);
+
+    assert_uint_not_equal(ret, EXIT_SUCCESS);
+}
+
+/**
+ * test: igsc fw update_status --device
+ */
+static void test_fw_update_status_bad_2(void **state)
+{
+    int ret;
+    char **argv = *state;
+    int argc = 1;
+
+    argv[argc++] = test_strdup("fw");
+    argv[argc++] = test_strdup("update_status");
+    argv[argc++] = test_strdup("--device");
+
+    ret = ut_main(argc, argv);
+
+    test_arg_free(argc, argv);
+
+    assert_uint_not_equal(ret, EXIT_SUCCESS);
+}
 
 /**
  * igsc fw version --image <image>
@@ -1526,6 +1616,10 @@ int main(void)
         cmocka_unit_test(test_oem_sn_bad_2),
         cmocka_unit_test(test_oem_bad_1),
         cmocka_unit_test(test_oem_bad_2),
+        cmocka_unit_test(test_fw_update_status_good_1),
+        cmocka_unit_test(test_fw_update_status_good_2),
+        cmocka_unit_test(test_fw_update_status_bad_1),
+        cmocka_unit_test(test_fw_update_status_bad_2),
     };
 
     const struct CMUnitTest progress_bar_tests[] = {
