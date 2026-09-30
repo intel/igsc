@@ -1,5 +1,26 @@
 # IGSC FUL
 
+## [v1.3.3] - 2026-09-30
+
+### Fixed
+1. lib: check metadata size
+2. lib: harden fwdata extension loop bounds check
+3. lib: harden oprom parser bounds checks
+4. lib: allow exact-fit oprom headers
+5. lib: allow exact-fit oprom pci data bounds
+6. lib: fix oprom pci data bounds check
+7. tests: reserve cpd entries table space in oprom manifest fixture
+8. tests: fix oprom pci image_length fixture for zero-length check
+9. lib: check for image_length == 0 in oprom headers parsing
+10. lib: check igsc_device_info for null in igsc_device_iterator_next
+11. lib: verify header size valid before reading header data
+12. lib: validate oprom extension header bounds
+
+### Added
+
+1. tests: unit test for pci image length of 0
+2. tests: cover oprom metadata one-byte tail
+
 ## [v1.3.2] - 2026-09-09
 
 ### Fixed
