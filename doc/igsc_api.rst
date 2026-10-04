@@ -1042,8 +1042,11 @@ which holds paring state of the OPROM image information.
        */
       enum csc_late_binding_type {
           CSC_LATE_BINDING_TYPE_INVALID = 0,
-          CSC_LATE_BINDING_TYPE_FAN_TABLE,
-          CSC_LATE_BINDING_TYPE_VR_CONFIG
+          CSC_LATE_BINDING_TYPE_FAN_TABLE = 1,
+          CSC_LATE_BINDING_TYPE_VR_CONFIG = 2,
+          CSC_LATE_BINDING_TYPE_OCODE = 3,
+          CSC_LATE_BINDING_TYPE_DGDIAG = 4,
+          CSC_LATE_BINDING_TYPE_RAS = 5,
       };
 
       /**
@@ -1058,6 +1061,21 @@ which holds paring state of the OPROM image information.
           CSC_LATE_BINDING_STATUS_INVALID_SIGNATURE = 5,
           CSC_LATE_BINDING_STATUS_INVALID_PAYLOAD   = 6,
           CSC_LATE_BINDING_STATUS_TIMEOUT           = 7,
+          CSC_LATE_BINDING_STATUS_BUFFER_TOO_SMALL                      = 8,
+          CSC_LATE_BINDING_STATUS_INTERNAL_ERROR                        = 9,
+          CSC_LATE_BINDING_STATUS_INVALID_FPT_TABLE                     = 10,
+          CSC_LATE_BINDING_STATUS_SIGNED_PAYLOAD_VERIFICATION_ERROR     = 11,
+          CSC_LATE_BINDING_STATUS_SIGNED_PAYLOAD_INVALID_CPD            = 12,
+          CSC_LATE_BINDING_STATUS_SIGNED_PAYLOAD_FW_VERSION_MISMATCH    = 13,
+          CSC_LATE_BINDING_STATUS_SIGNED_PAYLOAD_INVALID_MANIFEST       = 14,
+          CSC_LATE_BINDING_STATUS_SIGNED_PAYLOAD_INVALID_HASH           = 15,
+          CSC_LATE_BINDING_STATUS_SIGNED_PAYLOAD_BINDING_TYPE_MISMATCH  = 16,
+          CSC_LATE_BINDING_STATUS_SIGNED_PAYLOAD_HANDLE_SVN_FAILED      = 17,
+          CSC_LATE_BINDING_STATUS_DESTINATION_MBOX_FAILURE              = 18,
+          CSC_LATE_BINDING_STATUS_MISSING_LOADING_PATCH                 = 19,
+          CSC_LATE_BINDING_STATUS_INVALID_COMMAND                       = 20,
+          CSC_LATE_BINDING_STATUS_INVALID_HECI_HEADER                   = 21,
+          CSC_LATE_BINDING_STATUS_IP_ERROR_START                        = 0x80000000,
       };
 
       Provides API for sending a Late Binding HECI command, with

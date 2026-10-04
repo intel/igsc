@@ -1687,6 +1687,7 @@ enum csc_late_binding_type {
     CSC_LATE_BINDING_TYPE_VR_CONFIG = 2,
     CSC_LATE_BINDING_TYPE_OCODE = 3,
     CSC_LATE_BINDING_TYPE_DGDIAG = 4,
+    CSC_LATE_BINDING_TYPE_RAS = 5,
 };
 
 /**
