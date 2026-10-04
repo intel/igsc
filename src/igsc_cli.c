@@ -635,6 +635,10 @@ static bool arg_is_dgdiag(const char* arg)
     return arg_is_token(arg, "dgdiag");
 }
 
+static bool arg_is_ras(const char* arg)
+{
+    return arg_is_token(arg, "ras");
+}
 static bool arg_is_device(const char *arg)
 {
     return arg_is_token(arg, "-d") ||
@@ -5207,6 +5211,10 @@ static int do_late_binding2_push(int argc, char* argv[])
             {
                 type = CSC_LATE_BINDING_TYPE_DGDIAG;
             }
+            else if (arg_is_ras(argv[0]))
+            {
+                type = CSC_LATE_BINDING_TYPE_RAS;
+            }
             else
             {
                 igsc_error("Bad payload type argument %s\n", argv[0]);
@@ -5347,6 +5355,10 @@ static int do_late_binding2_info(int argc, char* argv[])
             else if (arg_is_dgdiag(argv[0]))
             {
                 type = CSC_LATE_BINDING_TYPE_DGDIAG;
+            }
+            else if (arg_is_ras(argv[0]))
+            {
+                type = CSC_LATE_BINDING_TYPE_RAS;
             }
             else
             {
@@ -5733,9 +5745,9 @@ static const struct gsc_op g_ops[] = {
     {
         .name = "late-binding2",
         .op = do_late_binding2,
-        .usage = {"--payload <payload-file> --type <[fan-table|vr-config|ocode|dgdiag]> "
+        .usage = {"--payload <payload-file> --type <[fan-table|vr-config|ocode|dgdiag|ras]> "
                                 "--flags <flags-hex-value> [--device <dev>]",
-                   "info --type <[fan-table|vr-config|ocode|dgdiag]> [--device <dev>]",
+                   "info --type <[fan-table|vr-config|ocode|dgdiag|ras]> [--device <dev>]",
                    NULL},
         .help = "Sends late binding command\n"
                  "\nOPTIONS:\n\n"
@@ -5743,7 +5755,7 @@ static const struct gsc_op g_ops[] = {
                  "            device to be updated\n"
                  "    -p | --payload <payload-file>\n"
                  "            path to file containing the payload data to be sent\n"
-                 "    -t | --type <[fan-table|vr-config|ocode|dgdiag]>\n"
+                 "    -t | --type <[fan-table|vr-config|ocode|dgdiag|ras]>\n"
                  "            payload type\n"
                  "    -f | --flags <flags-hex-value>\n"
                  "            flags to be sent\n"

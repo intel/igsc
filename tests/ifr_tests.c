@@ -1103,6 +1103,30 @@ static void test_late_binding2_good2(void** state)
 }
 
 /**
+ * test: igsc late-binding2 --payload pload.bin --type ras --flags 0x0
+ */
+static void test_late_binding2_good3(void** state)
+{
+    int ret;
+    char** argv = *state;
+    int argc = 1;
+
+    argv[argc++] = test_strdup("late-binding2");
+    argv[argc++] = test_strdup("--payload");
+    argv[argc++] = test_strdup("pload.bin");
+    argv[argc++] = test_strdup("--type");
+    argv[argc++] = test_strdup("ras");
+    argv[argc++] = test_strdup("--flags");
+    argv[argc++] = test_strdup("0x0");
+
+    ret = ut_main(argc, argv);
+
+    test_arg_free(argc, argv);
+
+    assert_true(ret == EXIT_SUCCESS);
+}
+
+/**
  * test: igsc late-binding2 --payload --type vr-config --flags 0x0
  * missing payload file
  */
@@ -1361,6 +1385,28 @@ static void test_late_binding2_info_good1(void** state)
 }
 
 /**
+ * test: igsc late-binding2 info --type ras --device /dev/mei0
+ */
+static void test_late_binding2_info_good2(void** state)
+{
+    int ret;
+    char** argv = *state;
+    int argc = 1;
+
+    argv[argc++] = test_strdup("late-binding2");
+    argv[argc++] = test_strdup("info");
+    argv[argc++] = test_strdup("--type");
+    argv[argc++] = test_strdup("ras");
+    argv[argc++] = test_strdup("--device");
+    argv[argc++] = test_strdup("/dev/mei0");
+
+    ret = ut_main(argc, argv);
+
+    test_arg_free(argc, argv);
+
+    assert_true(ret == EXIT_SUCCESS);
+}
+/**
  * test: igsc late-binding2 info --type fan-config
  * bad --type value
  */
@@ -1473,6 +1519,7 @@ int main(void)
         cmocka_unit_test(test_late_binding_bad9),
         cmocka_unit_test(test_late_binding2_good1),
         cmocka_unit_test(test_late_binding2_good2),
+        cmocka_unit_test(test_late_binding2_good3),
         cmocka_unit_test(test_late_binding2_bad1),
         cmocka_unit_test(test_late_binding2_bad2),
         cmocka_unit_test(test_late_binding2_bad3),
@@ -1484,6 +1531,7 @@ int main(void)
         cmocka_unit_test(test_late_binding2_bad9),
         cmocka_unit_test(test_late_binding2_bad10),
         cmocka_unit_test(test_late_binding2_info_good1),
+        cmocka_unit_test(test_late_binding2_info_good2),
         cmocka_unit_test(test_late_binding2_info_bad1),
         cmocka_unit_test(test_late_binding2_info_bad2),
         cmocka_unit_test(test_late_binding2_info_bad3),

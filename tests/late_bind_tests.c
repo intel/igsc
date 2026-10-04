@@ -461,6 +461,20 @@ static void test_igsc_device_update_late_binding_config2_null_handle(void** stat
     assert_true(ret == IGSC_ERROR_INVALID_PARAMETER);
 }
 
+static void test_igsc_device_update_late_binding_config2_bad_input_type(void** state)
+{
+    int ret;
+
+    struct igsc_device_handle* handle = *state;
+    uint32_t cmd_status = 0;
+    uint8_t payload[10] = { 0 };
+    size_t payload_size = 10;
+
+    ret = igsc_device_update_late_binding_config2(handle,
+        CSC_LATE_BINDING_TYPE_RAS + 1, 0, payload, payload_size, &cmd_status);
+
+    assert_true(ret == IGSC_ERROR_INVALID_PARAMETER);
+}
 static void test_igsc_device_update_late_binding_config2_bad_flags(void** state)
 {
     int ret;
@@ -634,6 +648,21 @@ static void test_igsc_device_update_late_binding_info_null_handle(void** state)
     assert_true(ret == IGSC_ERROR_INVALID_PARAMETER);
 }
 
+static void test_igsc_device_update_late_binding_info_bad_input_type(void** state)
+{
+    int ret;
+
+    struct igsc_device_handle* handle = *state;
+    uint32_t cmd_status = 0;
+    uint32_t svn_source = 0;
+    uint32_t min_svn = 0;
+
+    ret = igsc_device_get_late_binding_info(handle,
+        CSC_LATE_BINDING_TYPE_RAS + 1, &svn_source, &min_svn, &cmd_status);
+
+    assert_true(ret == IGSC_ERROR_INVALID_PARAMETER);
+}
+
 static void test_igsc_device_update_late_binding_info_null_svn_source(void** state)
 {
     int ret;
@@ -687,6 +716,7 @@ int main(void)
         cmocka_unit_test(test_igsc_device_update_late_binding_config2_bad_type),
 
         cmocka_unit_test(test_igsc_device_update_late_binding_config2_null_handle),
+        cmocka_unit_test(test_igsc_device_update_late_binding_config2_bad_input_type),
         cmocka_unit_test(test_igsc_device_update_late_binding_config2_bad_flags),
         cmocka_unit_test(test_igsc_device_update_late_binding_config2_null_payload),
         cmocka_unit_test(test_igsc_device_update_late_binding_config2_bad_payload_size),
@@ -699,6 +729,7 @@ int main(void)
         cmocka_unit_test(test_igsc_device_update_late_binding_info_bad_type),
 
         cmocka_unit_test(test_igsc_device_update_late_binding_info_null_handle),
+        cmocka_unit_test(test_igsc_device_update_late_binding_info_bad_input_type),
         cmocka_unit_test(test_igsc_device_update_late_binding_info_null_svn_source),
         cmocka_unit_test(test_igsc_device_update_late_binding_info_null_min_svn),
         cmocka_unit_test(test_igsc_device_update_late_binding_info_null_cmd_status),

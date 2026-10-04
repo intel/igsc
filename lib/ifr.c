@@ -1868,7 +1868,8 @@ int igsc_device_update_late_binding_config2(IN struct  igsc_device_handle* handl
     lib_ctx = handle->ctx;
 
     if (type != CSC_LATE_BINDING_TYPE_FAN_TABLE && type != CSC_LATE_BINDING_TYPE_VR_CONFIG &&
-        type != CSC_LATE_BINDING_TYPE_OCODE && type != CSC_LATE_BINDING_TYPE_DGDIAG)
+        type != CSC_LATE_BINDING_TYPE_OCODE && type != CSC_LATE_BINDING_TYPE_DGDIAG &&
+        type != CSC_LATE_BINDING_TYPE_RAS)
     {
         gsc_error("Wrong payload type %u\n", type);
         return IGSC_ERROR_INVALID_PARAMETER;
@@ -2009,7 +2010,8 @@ int igsc_device_get_late_binding_info(IN struct  igsc_device_handle* handle,
     lib_ctx = handle->ctx;
 
     if (type != CSC_LATE_BINDING_TYPE_FAN_TABLE && type != CSC_LATE_BINDING_TYPE_VR_CONFIG &&
-        type != CSC_LATE_BINDING_TYPE_OCODE && type != CSC_LATE_BINDING_TYPE_DGDIAG)
+        type != CSC_LATE_BINDING_TYPE_OCODE && type != CSC_LATE_BINDING_TYPE_DGDIAG &&
+        type != CSC_LATE_BINDING_TYPE_RAS)
     {
         gsc_error("Wrong payload type %u\n", type);
         return IGSC_ERROR_INVALID_PARAMETER;
