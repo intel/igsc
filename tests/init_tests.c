@@ -134,7 +134,7 @@ static void test_fw_version_good(void **state)
     struct igsc_device_handle *handle = *state;
     struct igsc_fw_version version;
 
-    will_return_count(TeeInit, TEE_DEVICE_NOT_READY, 2);
+    will_return_uint_count(TeeInit, TEE_DEVICE_NOT_READY, 2);
     will_return(TeeInit, TEE_SUCCESS);
 
     ret = igsc_device_fw_version(handle, &version);
@@ -148,7 +148,7 @@ static void test_fw_version_not_ready(void **state)
     struct igsc_device_handle *handle = *state;
     struct igsc_fw_version version = {0};
 
-    will_return_count(TeeInit, TEE_DEVICE_NOT_READY, 3);
+    will_return_uint_count(TeeInit, TEE_DEVICE_NOT_READY, 3);
 
     ret = igsc_device_fw_version(handle, &version);
     assert_true(ret == IGSC_ERROR_INTERNAL);
