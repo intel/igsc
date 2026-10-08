@@ -1,8 +1,27 @@
 # IGSC FUL
 
+## [v1.4.0] - 2026-10-08
+
+### Fixed
+
+### Added
+
+1. add late binding type ras
+2. lib: add igsc_device_fw_status api
+3. cli: add fw update status command
+
+### Changed
+
+1. tests: replace deprecated will_return_count
+
+### Removed
+
+1. lib: drop duplicate enum gsc_fwu_heci_partition_version
+
 ## [v1.3.3] - 2026-09-30
 
 ### Fixed
+
 1. lib: check metadata size
 2. lib: harden fwdata extension loop bounds check
 3. lib: harden oprom parser bounds checks
