@@ -1,8 +1,13 @@
 # IGSC FUL
 
-## [v1.4.0] - 2026-10-08
+## [v1.4.1] - 2026-10-11
 
 ### Fixed
+
+1. clean leading zeroes in build version
+2. meson: support build version
+
+## [v1.4.0] - 2026-10-08
 
 ### Added
 
