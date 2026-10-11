@@ -12,8 +12,15 @@ ver_list = ver_str.split('.')
 lt_major = ver_list[0]
 lt_minor = ver_list[1]
 lt_patch = ver_list[2].split('-')[0]
+if ver_list.length() > 3
+  lt_build = ver_list[3].to_int().to_string()
+else
+  lt_build = '0'
+endif
 
-add_project_arguments('-DIGSC_VERSION="' + ver_str + '"', language : 'c')
+ver_str = lt_major + '.' + lt_minor + '.' + lt_patch
+
+add_project_arguments('-DIGSC_VERSION="' + meson.project_version() + '"', language : 'c')
 
 # hide/enable some warnings
 warning_flags = [
@@ -79,7 +86,8 @@ ver_conf = configuration_data()
 ver_conf.set('GSC_VERSION_MAJOR', lt_major)
 ver_conf.set('GSC_VERSION_MINOR', lt_minor)
 ver_conf.set('GSC_VERSION_PATCH', lt_patch)
-ver_conf.set('GSC_VERSION_BUILD', '0')
+ver_conf.set('GSC_VERSION_BUILD', lt_build)
+ver_conf.set('GSC_VERSION_BUILD_STRIPPED', lt_build)
 
 igsc_lib_h = configure_file(
   input : 'include/igsc_lib.h.in',
