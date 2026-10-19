@@ -31,10 +31,12 @@ enum gfsp_cmd {
     GFSP_GET_ECC_CFG_CMD = 9,        /**< Get ECC Configuration */
 };
 
+#define IFR_MSG_COMMAND_MASK ((uint8_t)0x7F)
+#define IFR_MSG_REPLY_MASK ((uint8_t)0x80)
+
 struct ifr_msg_hdr {
     uint8_t  group_id;      /**< the target client id registered to process the message */
-    uint8_t  command    :7; /**< command specific to HECI client */
-    uint8_t  is_response:1; /**< response from client */
+    uint8_t  command;       /**< command specific to HECI client */
     uint8_t  reserved;      /**< reserved bit field */
     uint8_t  result;        /**< result */
 };
