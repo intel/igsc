@@ -41,7 +41,7 @@ DEFINE_GUID(GUID_METEE_LB, 0x4ed87243, 0x3980, 0x4d8e,
 
 static int ifr_heci_validate_response_header(struct igsc_lib_ctx *lib_ctx,
                                              struct ifr_msg_hdr *resp_header,
-                                             uint32_t command)
+                                             uint8_t command)
 {
     int status;
 
@@ -60,14 +60,14 @@ static int ifr_heci_validate_response_header(struct igsc_lib_ctx *lib_ctx,
         goto exit;
     }
 
-    if (resp_header->command != command)
+    if ((resp_header->command & IFR_MSG_COMMAND_MASK) != command)
     {
-        gsc_error("Invalid command %d\n", resp_header->command);
+        gsc_error("Invalid command %d\n", (resp_header->command & IFR_MSG_COMMAND_MASK));
         status = IGSC_ERROR_PROTOCOL;
         goto exit;
     }
 
-    if (resp_header->is_response == false)
+    if ((resp_header->command & IFR_MSG_REPLY_MASK) != IFR_MSG_REPLY_MASK)
     {
         gsc_error("HECI Response not marked as response\n");
         status = IGSC_ERROR_PROTOCOL;
@@ -93,7 +93,7 @@ inline static void ifr_req_prep(void* req, size_t request_len, uint8_t command_i
 
     memset(req, 0, request_len);
     header->group_id = GFX_DIAG_IFR_GROUP;
-    header->command = command_id & 0x7F;
+    header->command = command_id & IFR_MSG_COMMAND_MASK;
 }
 
 int igsc_ifr_get_status(IN  struct igsc_device_handle *handle,
@@ -360,14 +360,14 @@ static int gfsp_heci_validate_response_header(struct igsc_lib_ctx *lib_ctx,
         goto exit;
     }
 
-    if(resp_header->command != 0)
+    if((resp_header->command & MKHI_MSG_COMMAND_MASK) != 0)
     {
-        gsc_error("Invalid command %d\n", resp_header->command);
+        gsc_error("Invalid command %d\n", (resp_header->command & MKHI_MSG_COMMAND_MASK));
         status = IGSC_ERROR_PROTOCOL;
         goto exit;
     }
 
-    if (resp_header->is_response == false)
+    if ((resp_header->command & MKHI_MSG_REPLY_MASK) != MKHI_MSG_REPLY_MASK)
     {
         gsc_error("HECI Response not marked as response\n");
         status = IGSC_ERROR_PROTOCOL;
@@ -836,7 +836,7 @@ int igsc_gfsp_memory_errors(IN struct igsc_device_handle *handle,
 
 static int mkhi_heci_validate_response_header(struct igsc_lib_ctx *lib_ctx,
                                               struct mkhi_msg_hdr *resp_header,
-                                              uint32_t command)
+                                              uint8_t command)
 {
     int status;
 
@@ -855,14 +855,14 @@ static int mkhi_heci_validate_response_header(struct igsc_lib_ctx *lib_ctx,
         goto exit;
     }
 
-    if (resp_header->command != command)
+    if ((resp_header->command & MKHI_MSG_COMMAND_MASK) != command)
     {
-        gsc_error("Invalid command %d\n", resp_header->command);
+        gsc_error("Invalid command %d\n", (resp_header->command & MKHI_MSG_COMMAND_MASK));
         status = IGSC_ERROR_PROTOCOL;
         goto exit;
     }
 
-    if (resp_header->is_response == false)
+    if ((resp_header->command & MKHI_MSG_REPLY_MASK) != MKHI_MSG_REPLY_MASK)
     {
         gsc_error("HECI Response not marked as response\n");
         status = IGSC_ERROR_PROTOCOL;
@@ -888,7 +888,7 @@ inline static void mkhi_req_prep(void* req, size_t request_len, uint8_t command_
 
     memset(req, 0, request_len);
     header->group_id = MKHI_GROUP_ID_GFX_SRV;
-    header->command = command_id & 0x7F;
+    header->command = command_id & MKHI_MSG_COMMAND_MASK;
 }
 
 int igsc_ifr_run_array_scan_test(IN struct igsc_device_handle *handle,

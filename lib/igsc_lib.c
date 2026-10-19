@@ -3381,7 +3381,7 @@ int igsc_image_fwdata_release(IN struct igsc_fwdata_image *img)
 
 static int mchi_heci_validate_response_header(struct igsc_lib_ctx *lib_ctx,
                                               const struct mkhi_msg_hdr *resp_header,
-                                              uint32_t command)
+                                              uint8_t command)
 {
     int status;
 
@@ -3401,15 +3401,15 @@ static int mchi_heci_validate_response_header(struct igsc_lib_ctx *lib_ctx,
         goto exit;
     }
 
-    if (resp_header->command != command)
+    if ((resp_header->command & MKHI_MSG_COMMAND_MASK) != command)
     {
         gsc_error("HECI Response header's command is %u instead of expected %u\n",
-                  resp_header->command, command);
+            (resp_header->command & MKHI_MSG_COMMAND_MASK), command);
         status = IGSC_ERROR_PROTOCOL;
         goto exit;
     }
 
-    if (resp_header->is_response == false)
+    if ((resp_header->command & MKHI_MSG_REPLY_MASK) != MKHI_MSG_REPLY_MASK)
     {
         gsc_error("HECI Response not marked as response\n");
         status = IGSC_ERROR_PROTOCOL;
@@ -3434,7 +3434,7 @@ inline static void gsc_mchi_req_prep(void* req, size_t request_len, uint8_t comm
     struct mkhi_msg_hdr *header = req;
     memset(req, 0, request_len);
     header->group_id = MCHI_GROUP_ID_MCA;
-    header->command = command_id & 0x7F;
+    header->command = command_id & MKHI_MSG_COMMAND_MASK;
 }
 
 int igsc_device_commit_arb_svn(IN struct igsc_device_handle *handle, OUT uint8_t *fw_error)
