@@ -94,6 +94,7 @@ int igsc_ifr_get_status(IN  struct igsc_device_handle *handle,
     struct igsc_lib_ctx       *lib_ctx;
     struct ifr_get_status_req *req;
     struct ifr_get_status_res *resp;
+    const uint8_t command_id = IFR_GET_STATUS_CMD;
 
     if (!handle || !result || !handle->ctx || !supported_tests || !ifr_applied || !tiles_num)
     {
@@ -129,7 +130,7 @@ int igsc_ifr_get_status(IN  struct igsc_device_handle *handle,
 
     memset(req, 0, request_len);
     req->header.group_id = GFX_DIAG_IFR_GROUP;
-    req->header.command = IFR_GET_STATUS_CMD;
+    req->header.command = command_id;
 
     gsc_debug("sending command\n");
 
@@ -149,8 +150,7 @@ int igsc_ifr_get_status(IN  struct igsc_device_handle *handle,
 
     *result = resp->header.result;
 
-    status = ifr_heci_validate_response_header(lib_ctx, &resp->header,
-                                               req->header.command);
+    status = ifr_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         gsc_error("Invalid HECI message response %d\n", status);
@@ -205,6 +205,7 @@ int igsc_ifr_run_test(IN struct igsc_device_handle *handle,
     struct igsc_lib_ctx     *lib_ctx;
     struct ifr_run_test_req *req;
     struct ifr_run_test_res *resp;
+    const uint8_t command_id = IFR_RUN_TEST_CMD;
 
     if (!handle || !handle->ctx || !result || !run_status || !error_code)
     {
@@ -241,7 +242,7 @@ int igsc_ifr_run_test(IN struct igsc_device_handle *handle,
 
     memset(req, 0, request_len);
     req->header.group_id = GFX_DIAG_IFR_GROUP;
-    req->header.command = IFR_RUN_TEST_CMD;
+    req->header.command = command_id;
     req->test_type = test_type;
     req->tiles_map = tiles_mask;
 
@@ -263,8 +264,7 @@ int igsc_ifr_run_test(IN struct igsc_device_handle *handle,
 
     *result = (uint8_t)resp->header.result;
 
-    status = ifr_heci_validate_response_header(lib_ctx, &resp->header,
-                                               req->header.command);
+    status = ifr_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         gsc_error("Invalid HECI message response %d\n", status);
@@ -863,6 +863,7 @@ int igsc_ifr_run_array_scan_test(IN struct igsc_device_handle *handle,
     struct igsc_lib_ctx *lib_ctx;
     struct ifr_run_test_ext_req *req;
     struct ifr_run_test_array_scan_res *resp;
+    const uint8_t command_id = GFX_SRV_MKHI_RUN_IFR_TEST_CMD;
 
     if (!handle || !handle->ctx || !test_status || !extended_status || !pending_reset || !error_code)
     {
@@ -899,7 +900,7 @@ int igsc_ifr_run_array_scan_test(IN struct igsc_device_handle *handle,
 
     memset(req, 0, request_len);
     req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
-    req->header.command = GFX_SRV_MKHI_RUN_IFR_TEST_CMD;
+    req->header.command = command_id;
     req->test = IFR_TEST_ARRAY_AND_SCAN;
 
     gsc_debug("sending command\n");
@@ -918,8 +919,7 @@ int igsc_ifr_run_array_scan_test(IN struct igsc_device_handle *handle,
         goto exit;
     }
 
-    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header,
-                                               req->header.command);
+    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         gsc_error("Invalid HECI message response %d\n", status);
@@ -983,6 +983,7 @@ int igsc_ifr_run_mem_ppr_test(IN struct igsc_device_handle *handle,
     struct igsc_lib_ctx *lib_ctx;
     struct ifr_run_test_ext_req *req;
     struct ifr_run_test_mem_ppr_res *resp;
+    const uint8_t command_id = GFX_SRV_MKHI_RUN_IFR_TEST_CMD;
 
     if (!handle || !handle->ctx || !test_status || !pending_reset || !error_code)
     {
@@ -1019,7 +1020,7 @@ int igsc_ifr_run_mem_ppr_test(IN struct igsc_device_handle *handle,
 
     memset(req, 0, request_len);
     req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
-    req->header.command = GFX_SRV_MKHI_RUN_IFR_TEST_CMD;
+    req->header.command = command_id;
     req->test = IFR_TEST_MEMORY_PPR;
 
     gsc_debug("sending command\n");
@@ -1038,8 +1039,7 @@ int igsc_ifr_run_mem_ppr_test(IN struct igsc_device_handle *handle,
         goto exit;
     }
 
-    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header,
-                                               req->header.command);
+    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         gsc_error("Invalid HECI message response %d\n", status);
@@ -1100,6 +1100,7 @@ int igsc_ifr_count_tiles(IN  struct igsc_device_handle *handle,
     struct igsc_lib_ctx *lib_ctx;
     struct ifr_get_general_info_req *req;
     struct ifr_get_general_info_res *resp;
+    const uint8_t command_id = GFX_SRV_MKHI_GET_IFR_GENERAL_INFO_CMD;
 
     if (!handle || !handle->ctx || !supported_tiles)
     {
@@ -1136,7 +1137,7 @@ int igsc_ifr_count_tiles(IN  struct igsc_device_handle *handle,
 
     memset(req, 0, request_len);
     req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
-    req->header.command = GFX_SRV_MKHI_GET_IFR_GENERAL_INFO_CMD;
+    req->header.command = command_id;
 
     gsc_debug("sending command\n");
 
@@ -1154,8 +1155,7 @@ int igsc_ifr_count_tiles(IN  struct igsc_device_handle *handle,
         goto exit;
     }
 
-    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header,
-                                               req->header.command);
+    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         gsc_error("Invalid HECI message response %d\n", status);
@@ -1213,6 +1213,7 @@ int igsc_ifr_get_tile_repair_info(IN  struct igsc_device_handle *handle,
     struct igsc_lib_ctx *lib_ctx;
     struct ifr_get_tile_repair_info_req *req;
     struct ifr_get_tile_repair_info_res *resp;
+    const uint8_t command_id = GFX_SRV_MKHI_GET_IFR_TILE_REPAIR_INFO_CMD;
 
     if (!handle || !handle->ctx ||
         !used_array_repair_entries ||
@@ -1257,7 +1258,7 @@ int igsc_ifr_get_tile_repair_info(IN  struct igsc_device_handle *handle,
 
     memset(req, 0, request_len);
     req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
-    req->header.command = GFX_SRV_MKHI_GET_IFR_TILE_REPAIR_INFO_CMD;
+    req->header.command = command_id;
     req->tile_idx = tile_idx;
 
     gsc_debug("sending command\n");
@@ -1276,8 +1277,7 @@ int igsc_ifr_get_tile_repair_info(IN  struct igsc_device_handle *handle,
         goto exit;
     }
 
-    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header,
-                                               req->header.command);
+    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         gsc_error("Invalid HECI message response %d\n", status);
@@ -1354,6 +1354,7 @@ int igsc_ifr_get_status_ext(IN struct igsc_device_handle *handle,
     struct igsc_lib_ctx *lib_ctx;
     struct ifr_get_status_ext_req *req;
     struct ifr_get_status_ext_res *resp;
+    const uint8_t command_id = GFX_SRV_MKHI_GET_IFR_STATUS_CMD;
 
     if (!handle || !handle->ctx || !supported_tests || !hw_capabilities ||
         !ifr_applied || !prev_errors || !pending_reset)
@@ -1391,7 +1392,7 @@ int igsc_ifr_get_status_ext(IN struct igsc_device_handle *handle,
 
     memset(req, 0, request_len);
     req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
-    req->header.command = GFX_SRV_MKHI_GET_IFR_STATUS_CMD;
+    req->header.command = command_id;
 
     gsc_debug("sending command\n");
 
@@ -1409,8 +1410,7 @@ int igsc_ifr_get_status_ext(IN struct igsc_device_handle *handle,
         goto exit;
     }
 
-    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header,
-                                               req->header.command);
+    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         gsc_error("Invalid HECI message response %d\n", status);
@@ -1677,6 +1677,7 @@ int igsc_device_update_late_binding_config(IN struct  igsc_device_handle *handle
 
     struct csc_heci_late_binding_resp *resp;
     struct csc_heci_late_binding_req *req;
+    const uint8_t command_id = GFX_SRV_MKHI_LATE_BINDING_CMD;
 
     if (!handle || !handle->ctx || cmd_status == NULL || payload == NULL || payload_size == 0)
     {
@@ -1726,7 +1727,7 @@ int igsc_device_update_late_binding_config(IN struct  igsc_device_handle *handle
     }
 
     memset(req, 0, request_len);
-    req->header.command = GFX_SRV_MKHI_LATE_BINDING_CMD;
+    req->header.command = command_id;
     req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
     req->type = type;
     req->flags = flags;
@@ -1752,8 +1753,7 @@ int igsc_device_update_late_binding_config(IN struct  igsc_device_handle *handle
         goto exit;
     }
 
-    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header,
-                                                GFX_SRV_MKHI_LATE_BINDING_CMD);
+    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         gsc_error("Invalid HECI message response (%d)\n", status);
@@ -1859,6 +1859,7 @@ int igsc_device_update_late_binding_config2(IN struct  igsc_device_handle* handl
 
     struct ipl_late_binding_response* resp;
     struct ipl_late_binding_request* req;
+    const uint8_t command_id = IPL_HECI_COMMAND_ID_LATE_BINDING;
 
     if (!handle || !handle->ctx || cmd_status == NULL || payload == NULL || payload_size == 0)
     {
@@ -1915,7 +1916,7 @@ int igsc_device_update_late_binding_config2(IN struct  igsc_device_handle* handl
                   (first_chunk ? "first" : ""), (last_chunk ? "last" : ""));
 
         memset(req, 0, request_len);
-        req->header.command_id = IPL_HECI_COMMAND_ID_LATE_BINDING;
+        req->header.command_id = command_id;
         req->type = type;
         req->flags = flags | (first_chunk ? CSC_LATE_BINDING_FLAG_FST_CHUNK : 0) | (last_chunk ? CSC_LATE_BINDING_FLAG_LST_CHUNK : 0);
         req->total_payload_size = (uint32_t)payload_size;
@@ -1941,8 +1942,7 @@ int igsc_device_update_late_binding_config2(IN struct  igsc_device_handle* handl
             goto exit;
         }
 
-        status = ipl_heci_validate_response_header(lib_ctx, &resp->rheader,
-            IPL_HECI_COMMAND_ID_LATE_BINDING);
+        status = ipl_heci_validate_response_header(lib_ctx, &resp->rheader, command_id);
         if (status != IGSC_SUCCESS)
         {
             gsc_error("Invalid HECI message response (%d)\n", status);
@@ -2001,6 +2001,7 @@ int igsc_device_get_late_binding_info(IN struct  igsc_device_handle* handle,
 
     struct ipl_late_binding_get_info_response* resp;
     struct ipl_late_binding_get_info_request* req;
+    const uint8_t command_id = IPL_HECI_COMMAND_ID_LATE_BINDING_GET_INFO;
 
     if (!handle || !handle->ctx || svn_source == NULL || min_svn == NULL || cmd_status == NULL)
     {
@@ -2039,7 +2040,7 @@ int igsc_device_get_late_binding_info(IN struct  igsc_device_handle* handle,
     }
 
     memset(req, 0, request_len);
-    req->header.command_id = IPL_HECI_COMMAND_ID_LATE_BINDING_GET_INFO;
+    req->header.command_id = command_id;
     req->header.flags = 0;
     req->type = type;
 
@@ -2057,8 +2058,7 @@ int igsc_device_get_late_binding_info(IN struct  igsc_device_handle* handle,
         goto exit;
     }
 
-    status = ipl_heci_validate_response_header(lib_ctx, &resp->rheader,
-        IPL_HECI_COMMAND_ID_LATE_BINDING_GET_INFO);
+    status = ipl_heci_validate_response_header(lib_ctx, &resp->rheader, command_id);
     if (status != IGSC_SUCCESS)
     {
         gsc_error("Invalid HECI message response (%d)\n", status);
@@ -2111,6 +2111,7 @@ static int gsc_get_version(struct igsc_lib_ctx *lib_ctx,
 
     struct gsc_heci_version_resp *resp;
     struct gsc_heci_version_req *req;
+    const uint8_t command_id = GFX_SRV_MKHI_GET_IP_VERSION_CMD;
 
     if (version == NULL)
     {
@@ -2131,7 +2132,7 @@ static int gsc_get_version(struct igsc_lib_ctx *lib_ctx,
     }
 
     memset(req, 0, request_len);
-    req->header.command = GFX_SRV_MKHI_GET_IP_VERSION_CMD;
+    req->header.command = command_id;
     req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
     req->partition = partition;
     status = gsc_tee_command(lib_ctx, req, request_len, resp, buf_len, &received_len);
@@ -2148,7 +2149,7 @@ static int gsc_get_version(struct igsc_lib_ctx *lib_ctx,
         goto exit;
     }
 
-    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header, GFX_SRV_MKHI_GET_IP_VERSION_CMD);
+    status = mkhi_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         gsc_error("Invalid HECI message response (%d)\n", status);
