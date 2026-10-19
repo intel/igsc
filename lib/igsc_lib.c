@@ -766,7 +766,7 @@ static int gsc_fwu_get_version(struct igsc_lib_ctx *lib_ctx,
 
     struct gsc_fwu_heci_version_resp *resp;
     struct gsc_fwu_heci_version_req *req;
-    uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_GET_IP_VERSION;
+    const uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_GET_IP_VERSION;
 
     if (version == NULL)
     {
@@ -871,7 +871,7 @@ static int gsc_fwu_get_status(struct igsc_lib_ctx* lib_ctx,
 
     struct gsc_fwu_heci_status_resp* resp;
     struct gsc_fwu_heci_status_req* req;
-    uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_STATUS;
+    const uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_STATUS;
 
     req = (struct gsc_fwu_heci_status_req*)lib_ctx->working_buffer;
     request_len = sizeof(*req);
@@ -961,7 +961,7 @@ static int gsc_fwu_start(struct igsc_lib_ctx *lib_ctx, uint32_t payload_type, bo
 
     struct gsc_fwu_heci_start_req  *req;
     struct gsc_fwu_heci_start_resp *resp;
-    uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_START;
+    const uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_START;
 
     req = (struct gsc_fwu_heci_start_req *)lib_ctx->working_buffer;
     request_len = sizeof(*req);
@@ -1064,7 +1064,7 @@ static int gsc_fwu_data(struct igsc_lib_ctx *lib_ctx,
 
     struct gsc_fwu_heci_data_req  *req;
     struct gsc_fwu_heci_data_resp *resp;
-    uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_DATA;
+    const uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_DATA;
 
     req = (struct gsc_fwu_heci_data_req *)lib_ctx->working_buffer;
     request_len = sizeof(*req) + length;
@@ -1506,7 +1506,7 @@ static int gsc_device_subsystem_ids(struct igsc_lib_ctx  *lib_ctx,
     size_t buf_len;
     struct gsc_fwu_heci_get_subsystem_ids_message_req  *req;
     struct gsc_fwu_heci_get_subsystem_ids_message_resp *resp;
-    uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_GET_SUBSYSTEM_IDS;
+    const uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_GET_SUBSYSTEM_IDS;
 
     if (ids == NULL)
     {
@@ -1585,7 +1585,7 @@ static int gsc_device_hw_config(struct igsc_lib_ctx *lib_ctx,
 
     struct gsc_fwu_heci_get_config_message_resp *resp;
     struct gsc_fwu_heci_get_config_message_req *req;
-    uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_GET_CONFIG;
+    const uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_GET_CONFIG;
 
     if (hw_config == NULL)
     {
@@ -2856,7 +2856,7 @@ static int gsc_fwdata_get_version(struct igsc_lib_ctx *lib_ctx, struct igsc_fwda
 
     struct gsc_fw_data_heci_version_resp *resp;
     struct gsc_fw_data_heci_version_req *req;
-    uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_GET_GFX_DATA_UPDATE_INFO;
+    const uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_GET_GFX_DATA_UPDATE_INFO;
 
     if (version == NULL)
     {
@@ -2926,7 +2926,7 @@ static int gsc_fwdata_get_version2(struct igsc_lib_ctx* lib_ctx, struct igsc_fwd
 
     struct gsc_fw_data_heci_version_resp* resp;
     struct gsc_fw_data_heci_version_req* req;
-    uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_GET_GFX_DATA_UPDATE_INFO;
+    const uint8_t command_id = GSC_FWU_HECI_COMMAND_ID_GET_GFX_DATA_UPDATE_INFO;
 
     if (version == NULL)
     {
@@ -3439,6 +3439,7 @@ int igsc_device_commit_arb_svn(IN struct igsc_device_handle *handle, OUT uint8_t
     size_t response_len;
     size_t received_len = 0;
     size_t buf_len;
+    const uint8_t command_id = MCA_ARBH_SVN_COMMIT;
 
     if (!handle || !handle->ctx)
     {
@@ -3475,7 +3476,7 @@ int igsc_device_commit_arb_svn(IN struct igsc_device_handle *handle, OUT uint8_t
 
     memset(req, 0, request_len);
     req->header.group_id = MCHI_GROUP_ID_MCA;
-    req->header.command = MCA_ARBH_SVN_COMMIT;
+    req->header.command = command_id;
     req->usage_id = CSE_RBE_USAGE;
     req->reserved0 = 0;
     req->reserved1 = 0;
@@ -3502,7 +3503,7 @@ int igsc_device_commit_arb_svn(IN struct igsc_device_handle *handle, OUT uint8_t
         *fw_error = resp->header.result;
     }
 
-    status = mchi_heci_validate_response_header(lib_ctx, &resp->header, MCA_ARBH_SVN_COMMIT);
+    status = mchi_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         goto exit;
@@ -3540,6 +3541,7 @@ int igsc_device_get_min_allowed_arb_svn(struct igsc_device_handle *handle,
     size_t buf_len;
     unsigned int i;
     bool found = false;
+    const uint8_t command_id = MCA_ARBH_SVN_GET_INFO;
 
     if (!handle || !handle->ctx || !min_allowed_svn)
     {
@@ -3576,7 +3578,7 @@ int igsc_device_get_min_allowed_arb_svn(struct igsc_device_handle *handle,
 
     memset(req, 0, request_len);
     req->header.group_id = MCHI_GROUP_ID_MCA;
-    req->header.command = MCA_ARBH_SVN_GET_INFO;
+    req->header.command = command_id;
 
     gsc_debug("sending command\n");
 
@@ -3596,7 +3598,7 @@ int igsc_device_get_min_allowed_arb_svn(struct igsc_device_handle *handle,
 
     gsc_debug("result = %u\n", resp->header.result);
 
-    status = mchi_heci_validate_response_header(lib_ctx, &resp->header, MCA_ARBH_SVN_GET_INFO);
+    status = mchi_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         goto exit;
@@ -3678,6 +3680,7 @@ static int mchi_read_chunk(IN  struct igsc_lib_ctx *lib_ctx,
     struct mchi_read_file_ex_req *req;
     struct mchi_read_file_ex_res *resp;
     uint32_t copy_size;
+    const uint8_t command_id = MCHI_READ_FILE_EX;
 
     req = (struct mchi_read_file_ex_req *)lib_ctx->working_buffer;
     request_len = sizeof(*req);
@@ -3699,7 +3702,7 @@ static int mchi_read_chunk(IN  struct igsc_lib_ctx *lib_ctx,
 
     memset(req, 0, request_len);
     req->header.group_id = MCHI_GROUP_ID_MCA;
-    req->header.command = MCHI_READ_FILE_EX;
+    req->header.command = command_id;
     req->file_id = file_id;
     req->offset = offset;
     req->data_size = length;
@@ -3722,7 +3725,7 @@ static int mchi_read_chunk(IN  struct igsc_lib_ctx *lib_ctx,
 
     gsc_debug("result = %u\n", resp->header.result);
 
-    status = mchi_heci_validate_response_header(lib_ctx, &resp->header, MCHI_READ_FILE_EX);
+    status = mchi_heci_validate_response_header(lib_ctx, &resp->header, command_id);
     if (status != IGSC_SUCCESS)
     {
         return status;
