@@ -53,6 +53,13 @@ static int ifr_heci_validate_response_header(struct igsc_lib_ctx *lib_ctx,
 
     lib_ctx->last_firmware_status = resp_header->result;
 
+    if (resp_header->group_id != GFX_DIAG_IFR_GROUP)
+    {
+        gsc_error("Invalid group id %d\n", resp_header->group_id);
+        status = IGSC_ERROR_PROTOCOL;
+        goto exit;
+    }
+
     if (resp_header->command != command)
     {
         gsc_error("Invalid command %d\n", resp_header->command);
@@ -337,6 +344,20 @@ static int gfsp_heci_validate_response_header(struct igsc_lib_ctx *lib_ctx,
     if (gfsp_heci_header != command)
     {
         gsc_error("Invalid command %u ~= %u\n", gfsp_heci_header, command);
+        status = IGSC_ERROR_PROTOCOL;
+        goto exit;
+    }
+
+    if (resp_header->group_id != MKHI_GROUP_ID_GFSP)
+    {
+        gsc_error("Invalid group id %d\n", resp_header->group_id);
+        status = IGSC_ERROR_PROTOCOL;
+        goto exit;
+    }
+
+    if(resp_header->command != 0)
+    {
+        gsc_error("Invalid command %d\n", resp_header->command);
         status = IGSC_ERROR_PROTOCOL;
         goto exit;
     }
@@ -821,6 +842,13 @@ static int mkhi_heci_validate_response_header(struct igsc_lib_ctx *lib_ctx,
     }
 
     lib_ctx->last_firmware_status = resp_header->result;
+
+    if(resp_header->group_id != MKHI_GROUP_ID_GFX_SRV)
+    {
+        gsc_error("Invalid group id %d\n", resp_header->group_id);
+        status = IGSC_ERROR_PROTOCOL;
+        goto exit;
+    }
 
     if (resp_header->command != command)
     {
