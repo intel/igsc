@@ -3429,6 +3429,14 @@ exit:
     return status;
 }
 
+inline static void gsc_mchi_req_prep(void* req, size_t request_len, uint8_t command_id)
+{
+    struct mkhi_msg_hdr *header = req;
+    memset(req, 0, request_len);
+    header->group_id = MCHI_GROUP_ID_MCA;
+    header->command = command_id & 0x7F;
+}
+
 int igsc_device_commit_arb_svn(IN struct igsc_device_handle *handle, OUT uint8_t *fw_error)
 {
     int status;
@@ -3474,9 +3482,7 @@ int igsc_device_commit_arb_svn(IN struct igsc_device_handle *handle, OUT uint8_t
         goto exit;
     }
 
-    memset(req, 0, request_len);
-    req->header.group_id = MCHI_GROUP_ID_MCA;
-    req->header.command = command_id;
+    gsc_mchi_req_prep(req, request_len, command_id);
     req->usage_id = CSE_RBE_USAGE;
     req->reserved0 = 0;
     req->reserved1 = 0;
@@ -3576,9 +3582,7 @@ int igsc_device_get_min_allowed_arb_svn(struct igsc_device_handle *handle,
         goto exit;
     }
 
-    memset(req, 0, request_len);
-    req->header.group_id = MCHI_GROUP_ID_MCA;
-    req->header.command = command_id;
+    gsc_mchi_req_prep(req, request_len, command_id);
 
     gsc_debug("sending command\n");
 
@@ -3700,9 +3704,7 @@ static int mchi_read_chunk(IN  struct igsc_lib_ctx *lib_ctx,
         return status;
     }
 
-    memset(req, 0, request_len);
-    req->header.group_id = MCHI_GROUP_ID_MCA;
-    req->header.command = command_id;
+    gsc_mchi_req_prep(req, request_len, command_id);
     req->file_id = file_id;
     req->offset = offset;
     req->data_size = length;

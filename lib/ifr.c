@@ -87,6 +87,15 @@ exit:
     return status;
 }
 
+inline static void ifr_req_prep(void* req, size_t request_len, uint8_t command_id)
+{
+    struct ifr_msg_hdr *header = req;
+
+    memset(req, 0, request_len);
+    header->group_id = GFX_DIAG_IFR_GROUP;
+    header->command = command_id & 0x7F;
+}
+
 int igsc_ifr_get_status(IN  struct igsc_device_handle *handle,
                         OUT uint8_t  *result,
                         OUT uint32_t *supported_tests,
@@ -135,9 +144,7 @@ int igsc_ifr_get_status(IN  struct igsc_device_handle *handle,
         goto exit;
     }
 
-    memset(req, 0, request_len);
-    req->header.group_id = GFX_DIAG_IFR_GROUP;
-    req->header.command = command_id;
+    ifr_req_prep(req, request_len, command_id);
 
     gsc_debug("sending command\n");
 
@@ -247,9 +254,7 @@ int igsc_ifr_run_test(IN struct igsc_device_handle *handle,
         goto exit;
     }
 
-    memset(req, 0, request_len);
-    req->header.group_id = GFX_DIAG_IFR_GROUP;
-    req->header.command = command_id;
+    ifr_req_prep(req, request_len, command_id);
     req->test_type = test_type;
     req->tiles_map = tiles_mask;
 
@@ -877,6 +882,15 @@ exit:
     return status;
 }
 
+inline static void mkhi_req_prep(void* req, size_t request_len, uint8_t command_id)
+{
+    struct mkhi_msg_hdr* header = req;
+
+    memset(req, 0, request_len);
+    header->group_id = MKHI_GROUP_ID_GFX_SRV;
+    header->command = command_id & 0x7F;
+}
+
 int igsc_ifr_run_array_scan_test(IN struct igsc_device_handle *handle,
                                  OUT uint32_t *test_status,
                                  OUT uint32_t *extended_status,
@@ -926,9 +940,7 @@ int igsc_ifr_run_array_scan_test(IN struct igsc_device_handle *handle,
         goto exit;
     }
 
-    memset(req, 0, request_len);
-    req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
-    req->header.command = command_id;
+    mkhi_req_prep(req, request_len, command_id);
     req->test = IFR_TEST_ARRAY_AND_SCAN;
 
     gsc_debug("sending command\n");
@@ -1046,9 +1058,7 @@ int igsc_ifr_run_mem_ppr_test(IN struct igsc_device_handle *handle,
         goto exit;
     }
 
-    memset(req, 0, request_len);
-    req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
-    req->header.command = command_id;
+    mkhi_req_prep(req, request_len, command_id);
     req->test = IFR_TEST_MEMORY_PPR;
 
     gsc_debug("sending command\n");
@@ -1163,9 +1173,7 @@ int igsc_ifr_count_tiles(IN  struct igsc_device_handle *handle,
         goto exit;
     }
 
-    memset(req, 0, request_len);
-    req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
-    req->header.command = command_id;
+    mkhi_req_prep(req, request_len, command_id);
 
     gsc_debug("sending command\n");
 
@@ -1284,9 +1292,7 @@ int igsc_ifr_get_tile_repair_info(IN  struct igsc_device_handle *handle,
         goto exit;
     }
 
-    memset(req, 0, request_len);
-    req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
-    req->header.command = command_id;
+    mkhi_req_prep(req, request_len, command_id);
     req->tile_idx = tile_idx;
 
     gsc_debug("sending command\n");
@@ -1418,9 +1424,7 @@ int igsc_ifr_get_status_ext(IN struct igsc_device_handle *handle,
         goto exit;
     }
 
-    memset(req, 0, request_len);
-    req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
-    req->header.command = command_id;
+    mkhi_req_prep(req, request_len, command_id);
 
     gsc_debug("sending command\n");
 
@@ -1754,9 +1758,7 @@ int igsc_device_update_late_binding_config(IN struct  igsc_device_handle *handle
         goto exit;
     }
 
-    memset(req, 0, request_len);
-    req->header.command = command_id;
-    req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
+    mkhi_req_prep(req, request_len, command_id);
     req->type = type;
     req->flags = flags;
     req->payload_size = (uint32_t)payload_size;
@@ -2159,9 +2161,7 @@ static int gsc_get_version(struct igsc_lib_ctx *lib_ctx,
         return status;
     }
 
-    memset(req, 0, request_len);
-    req->header.command = command_id;
-    req->header.group_id = MKHI_GROUP_ID_GFX_SRV;
+    mkhi_req_prep(req, request_len, command_id);
     req->partition = partition;
     status = gsc_tee_command(lib_ctx, req, request_len, resp, buf_len, &received_len);
     if (status != IGSC_SUCCESS)
