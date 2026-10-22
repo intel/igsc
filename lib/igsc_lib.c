@@ -1081,6 +1081,7 @@ static int gsc_fwu_data(struct igsc_lib_ctx *lib_ctx,
     memset(req, 0, sizeof(req->header));
     req->header.command_id = command_id;
     req->data_length = length;
+    req->reserved = 0;
     if (gsc_memcpy_s(req->data, buf_len - sizeof(*req), data, length))
     {
         gsc_error("Copy of request has failed\n");
