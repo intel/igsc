@@ -60,6 +60,38 @@ static int group_teardown(void **state)
 }
 
 /**
+ * test case: NULL argv
+ */
+static void test_noname(void** state)
+{
+    int ret;
+    char** argv = *state;
+    int argc = 0;
+
+    ret = ut_main(argc, NULL);
+
+    test_arg_free(argc, argv);
+
+    assert_true(ret == EXIT_FAILURE);
+}
+
+/**
+ * test case: empty argv
+ */
+static void test_noname2(void** state)
+{
+    int ret;
+    char* argv[1];
+    int argc = 1;
+
+    argv[0] = NULL;
+
+    ret = ut_main(argc, argv);
+
+    assert_true(ret == EXIT_FAILURE);
+}
+
+/**
  * test case: ./igsc
  */
 static void test_empty(void **state)
@@ -1550,6 +1582,8 @@ int main(void)
     int status = 0;
 
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_noname),
+        cmocka_unit_test(test_noname2),
         cmocka_unit_test(test_empty),
         cmocka_unit_test(test_quite),
         cmocka_unit_test(test_verbose),
