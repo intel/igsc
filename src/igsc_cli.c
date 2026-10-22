@@ -21,6 +21,9 @@
 #include "msvc/config.h"
 
 #include "igsc_lib.h"
+
+#define IGSC_DEFAULT_NAME "igsc"
+
 #ifdef __linux__
 #define _countof(a) (sizeof(a)/sizeof(*(a)))
 static inline void gsc_msleep(uint32_t msecs)
@@ -5893,7 +5896,7 @@ static void op_usage(const char *exe_name, const struct gsc_op *op)
 static void op_help(const char *exe_name, const struct gsc_op *op)
 {
     printf("\n");
-    __op_usage(exe_name, op, false);
+    __op_usage((exe_name != NULL) ? exe_name: IGSC_DEFAULT_NAME, op, false);
     printf("\n%s\n", op->help);
 }
 
@@ -6078,24 +6081,31 @@ out:
 }
 
 #ifdef __linux__
-char *prog_name(const char *exe_path)
+char *prog_name(char* argv[])
 {
     const char *p = NULL;
 
-    p = strrchr(exe_path, '/');
-    if (p == NULL)
+    if (argv == NULL || argv[0] == NULL)
     {
-        p = exe_path;
+        p = IGSC_DEFAULT_NAME;
     }
     else
     {
-        p++;
+        p = strrchr(argv[0], '/');
+        if (p == NULL)
+        {
+            p = argv[0];
+        }
+        else
+        {
+            p++;
+        }
     }
 
     return igsc_strdup(p);
 }
 #else
-char *prog_name(const char *exe_path)
+char *prog_name(char* argv[])
 {
     errno_t ret;
     char fname[_MAX_FNAME];
@@ -6103,29 +6113,34 @@ char *prog_name(const char *exe_path)
     char *str = NULL;
     size_t str_len = 0;
 
-   ret = _splitpath_s(exe_path, NULL, 0, NULL, 0,
-                      fname, sizeof(fname), ext, sizeof(ext));
-   if (ret)
-   {
-       return NULL;
-   }
+    if (argv == NULL || argv[0] == NULL)
+    {
+        return igsc_strdup(IGSC_DEFAULT_NAME);
+    }
 
-   str_len = strlen(fname) + strlen(ext) + 2;
-   str = calloc(1, str_len);
-   if (str == NULL)
-   {
-       return NULL;
-   }
-   strcat_s(str, str_len, fname);
-   strcat_s(str, str_len, ext);
+    ret = _splitpath_s(argv[0], NULL, 0, NULL, 0,
+                       fname, sizeof(fname), ext, sizeof(ext));
+    if (ret)
+    {
+        return igsc_strdup(IGSC_DEFAULT_NAME);
+    }
 
-   return str;
+    str_len = strlen(fname) + strlen(ext) + 2;
+    str = calloc(1, str_len);
+    if (str == NULL)
+    {
+        return igsc_strdup(IGSC_DEFAULT_NAME);
+    }
+    strcat_s(str, str_len, fname);
+    strcat_s(str, str_len, ext);
+
+    return str;
 }
 #endif
 
 int main(int argc, char* argv[])
 {
-    char *exe_name = prog_name(argv[0]);
+    char *exe_name = prog_name(argv);;
     const struct gsc_op *op = NULL;
     bool display_help = false;
     int ret;
