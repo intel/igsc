@@ -538,6 +538,7 @@ static void progress_bar_func(uint32_t done, uint32_t total, void *ctx)
     (void)ctx; /* unused */
 
     memset(buffer, ' ', sizeof(buffer));
+    buffer[PERCENT_100] = '\0';
     printf("\r                       %s", buffer);
 
     if (percent > PERCENT_100)
@@ -554,8 +555,6 @@ static void progress_bar_func(uint32_t done, uint32_t total, void *ctx)
     {
         memset(buffer + percent, ' ', PERCENT_100 - percent);
     }
-
-    buffer[PERCENT_100] = '\0';
 
     printf("\rProgress %d/%d:%2d%%:[%s]", done, total, percent, buffer);
     fflush(stdout);
