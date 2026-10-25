@@ -321,14 +321,10 @@ int igsc_device_iterator_next(struct igsc_device_iterator *iter,
     }
 
     ret = get_device_info(iter->udev, dev, info);
-    if (ret != IGSC_SUCCESS)
-    {
-        return ret;
-    }
 
     udev_device_unref(dev);
 
-    return IGSC_SUCCESS;
+    return ret;
 }
 
 int get_device_info_by_devpath(const char *devpath,
