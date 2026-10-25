@@ -212,7 +212,7 @@ static struct udev_device *get_gfx_device(struct udev *udev, struct udev_device 
             gsc_error("Can't find device pci parent for '%s'\n", sysname);
             return NULL;
         }
-        return target;
+        return udev_device_ref(target);
     }
 }
 
@@ -255,7 +255,8 @@ static int get_device_info(struct udev *udev, struct udev_device *dev,
     else
     {
         gsc_error("failed get PCI_ID property value for parent of '%s'", sysname);
-        return IGSC_ERROR_INTERNAL;
+        ret = IGSC_ERROR_INTERNAL;
+        goto out;
     }
     prop = udev_device_get_property_value(parent, "PCI_SUBSYS_ID");
     if (prop)
@@ -267,13 +268,14 @@ static int get_device_info(struct udev *udev, struct udev_device *dev,
     else
     {
         gsc_error("failed get PCI_SUBSYS_ID property value for parent of '%s'", sysname);
-        return IGSC_ERROR_INTERNAL;
+        ret = IGSC_ERROR_INTERNAL;
+        goto out;
     }
     prop = udev_device_get_sysname(parent);
     if (prop)
     {
         sscanf(prop, "%4" SCNu16 ":%2" SCNx8 ":%2" SCNx8 ".%2" SCNx8,
-	       &info->domain,
+               &info->domain,
                &info->bus,
                &info->dev,
                &info->func);
@@ -281,9 +283,14 @@ static int get_device_info(struct udev *udev, struct udev_device *dev,
     else
     {
         gsc_error("failed to get udev device parent sysname of '%s'", sysname);
-        return IGSC_ERROR_INTERNAL;
+        ret = IGSC_ERROR_INTERNAL;
+        goto out;
     }
-    return IGSC_SUCCESS;
+    ret = IGSC_SUCCESS;
+
+out:
+    udev_device_unref(parent);
+    return ret;
 }
 
 int igsc_device_iterator_next(struct igsc_device_iterator *iter,
@@ -327,8 +334,7 @@ int igsc_device_iterator_next(struct igsc_device_iterator *iter,
     return ret;
 }
 
-int get_device_info_by_devpath(const char *devpath,
-			       struct igsc_device_info *info)
+int get_device_info_by_devpath(const char *devpath, struct igsc_device_info *info)
 {
     struct udev *udev = NULL;
     struct udev_device *dev = NULL;
