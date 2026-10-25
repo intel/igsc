@@ -107,7 +107,7 @@ static void debug_print_device_type_ext(struct mft_oprom_device_type_ext *ext)
     dev = &ext->device_ids[0];
 
     gsc_debug("type %u len %u\n", ext->extension_type, ext->extension_length);
-    for (; len < ext->extension_length; len += sizeof(*dev))
+    for (; len + sizeof(*dev) <= ext->extension_length; len += sizeof(*dev))
     {
         gsc_debug("vid 0x%x did 0x%x\n",
                   dev->subsys_vendor_id, dev->subsys_device_id);
@@ -129,7 +129,7 @@ static void debug_print_device_4ids_ext(struct mft_oprom_device_4ids_array_ext *
     dev = &ext->device_ids[0];
 
     gsc_debug("type %u len %u\n", ext->extension_type, ext->extension_length);
-    for (; len < ext->extension_length; len += sizeof(*dev), dev++)
+    for (; len + sizeof(*dev) <= ext->extension_length; len += sizeof(*dev), dev++)
     {
         gsc_debug("vid 0x%x did 0x%x ssvid 0x%x ssdid 0x%x\n",
                   dev->vendor_id, dev->device_id,
