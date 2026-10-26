@@ -1,5 +1,20 @@
 # IGSC FUL
 
+## [v1.4.2] - 2026-10-26
+
+### Fixed
+
+1. lib: fix command id check in reply
+2. lib: check more fields in reply
+3. lib: consolidate command header preparation
+4. replace reply bitmask
+5. cli: account for empty argv
+6. cli: ensure that progress buffer is null-terminated
+7. lib: zero reserved field before send
+8. lib: enum: release udev handle on error
+9. lib: enum: normalize device reference
+10. lib: oprom_parser: limit ext print
+
 ## [v1.4.1] - 2026-10-11
 
 ### Fixed
