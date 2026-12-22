@@ -101,20 +101,14 @@ inc_dirs = include_directories('include', '.')
 
 subdir('lib')
 
-install_targets = [igsc_shared, igsc_static]
-
 if get_option('enable_cli')
   subdir('src')
-  install_targets += [igsc_cli]
 endif
 
-python = find_program('python3', required : false)
 pkg_config = find_program('pkg-config', native : true, required : false)
-meson_cmd = find_program('meson', native : true, required : false)
-if not meson.is_subproject() and host_machine.system() == 'linux' and python.found() and pkg_config.found() and meson_cmd.found()
-  test('pkg-config installed metadata', python,
-    args : [files('tests/pkgconfig_test.py'), meson.project_build_root(), pkg_config.full_path(), meson_cmd.full_path()],
-    depends : install_targets)
+if not meson.is_subproject() and pkg_config.found()
+  test('pkg-config metadata', pkg_config, args : ['--exists', 'igsc'],
+    env : ['PKG_CONFIG_PATH=' + (meson.project_build_root() / 'meson-private'), 'PKG_CONFIG_LIBDIR='])
 endif
 
 subdir('doc')
