@@ -105,4 +105,10 @@ if get_option('enable_cli')
   subdir('src')
 endif
 
+pkg_config = find_program('pkg-config', native : true, required : false)
+if not meson.is_subproject() and pkg_config.found()
+  test('pkg-config metadata', pkg_config, args : ['--exists', 'igsc'],
+    env : ['PKG_CONFIG_PATH=' + (meson.project_build_root() / 'meson-private'), 'PKG_CONFIG_LIBDIR='])
+endif
+
 subdir('doc')

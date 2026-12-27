@@ -46,6 +46,9 @@ igsc_shared = shared_library(
   install : true,
 )
 
+pkgconfig = import('pkgconfig')
+pkgconfig.generate(igsc_shared, description : 'Intel Graphics System Firmware Update Library')
+
 igsc_static = static_library(
   'igsc',
   objects: igsc_shared.extract_all_objects(),
